@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>写真選択テスト</title>
+<style>
+body{font-family:system-ui,sans-serif;font-size:16px;margin:16px;line-height:1.5}
+.t{border:1px solid #999;border-radius:10px;padding:12px;margin:12px 0}
+.t b{display:block;margin-bottom:6px}
+.r{margin-top:6px;font-size:14px;color:#06c}
+.r.ok{color:#080;font-weight:700}
+img{max-width:120px;max-height:90px;display:block;margin-top:6px}
+label.btn{display:inline-block;background:#4fb3cf;color:#000;padding:10px 14px;border-radius:8px}
+.hid{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+</style></head><body>
+<h2>写真選択テスト</h2>
+<p>A〜E のそれぞれで、写真ライブラリから写真を1枚選んでください。入ったものは緑の「OK」になります。<br>どれが OK になったか教えてください。</p>
+<p id="ua" style="font-size:12px;color:#666"></p>
+
+<div class="t"><b>A：いちばん素直な欄（そのまま押す）</b>
+<input type="file" id="a"><div class="r" id="ra">まだ</div></div>
+
+<div class="t"><b>B：画像だけ（accept=image/*）・そのまま押す</b>
+<input type="file" id="b" accept="image/*"><div class="r" id="rb">まだ</div></div>
+
+<div class="t"><b>C：画像だけ・複数選べる・そのまま押す</b>
+<input type="file" id="c" accept="image/*" multiple><div class="r" id="rc">まだ</div></div>
+
+<div class="t"><b>D：12/11 までのアプリと同じ作り（隠した欄をボタンから）</b>
+<label class="btn" for="d">撮影・選択</label><input type="file" id="d" accept="image/*" hidden><div class="r" id="rd">まだ</div></div>
+
+<div class="t"><b>E：今のアプリと同じ作り（見えない欄・複数）</b>
+<span style="position:relative"><label class="btn" for="e">撮影・選択</label><input type="file" id="e" accept="image/*" class="hid" multiple></span><div class="r" id="re">まだ</div></div>
+
+<script>
+document.getElementById('ua').textContent = navigator.userAgent;
+for (const id of ['a','b','c','d','e']) {
+  const el = document.getElementById(id), out = document.getElementById('r' + id);
+  const on = async ev => {
+    const f = el.files && el.files[0];
+    if (!f) { out.textContent = ev.type + ' は来たがファイル無し'; return; }
+    out.className = 'r ok';
+    out.textContent = `OK（${ev.type}）${f.type || '形式不明'}・${(f.size/1048576).toFixed(1)}MB・${el.files.length}枚`;
+    try { const u = URL.createObjectURL(f); const i = new Image(); i.onload = () => out.appendChild(i); i.onerror = () => out.append('（画像は表示できず）'); i.src = u; } catch (e) {}
+  };
+  el.addEventListener('change', on); el.addEventListener('input', on);
+  el.addEventListener('click', () => { out.className = 'r'; out.textContent = '選択画面を開きました…'; });
+}
+</script>
+</body></html>
